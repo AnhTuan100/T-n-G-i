@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Personal Page – For Someone Special</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --pink: #ff5ca4;
+      --pink-dim: rgba(255, 92, 164, 0.18);
+      --pink-soft: rgba(255, 92, 164, 0.55);
+      --white: #f5f0ef;
+      --muted: rgba(245, 240, 239, 0.45);
+      --bg: #0a0a0f;
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+ 
+    /* ── FADE-IN OBSERVER ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s cubic-bezier(.22,.68,0,1.2), transform 0.85s cubic-bezier(.22,.68,0,1.2);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+    /* ── NAV DOT ── */
+    .nav-dots {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 100;
+    }
+    .nav-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .nav-dot.active { background: var(--pink); transform: scale(1.5); }
+ 
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 55% at 50% 40%, rgba(255,92,164,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      text-transform: uppercase;
+      color: var(--pink-soft);
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(38px, 7vw, 72px);
+      line-height: 1.15;
+      color: var(--white);
+      max-width: 680px;
+    }
+    .hero-title em {
+      color: var(--pink);
+      font-style: italic;
+    }
+    .hero-sub {
+      margin-top: 28px;
+      font-size: 15px;
+      color: var(--muted);
+      font-style: italic;
+      max-width: 400px;
+      line-height: 1.8;
+    }
+    .scroll-hint {
+      position: absolute;
+      bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--pink-soft), transparent);
+      animation: scrollline 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollline {
+      0%,100% { opacity: 0.3; transform: scaleY(0.6); }
+      50% { opacity: 1; transform: scaleY(1); }
+    }
+ 
+    /* ── SECTIONS SHARED ── */
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+    }
+    .section-inner {
+      max-width: 620px;
+      width: 100%;
+    }
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--pink-soft);
+      margin-bottom: 36px;
+    }
+ 
+    /* ── MESSAGE SECTION ── */
+    .message-lines { list-style: none; }
+    .message-lines li {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(20px, 3.5vw, 28px);
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--white);
+      padding: 18px 0;
+      border-bottom: 1px solid rgba(255,92,164,0.10);
+      transition: color 0.3s, padding-left 0.3s;
+      cursor: default;
+    }
+    .message-lines li:last-child { border-bottom: none; }
+    .message-lines li:hover {
+      color: var(--pink);
+      padding-left: 10px;
+    }
+    .message-lines li span {
+      display: inline-block;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--pink);
+      vertical-align: middle;
+      margin-right: 14px;
+      opacity: 0.7;
+    }
+ 
+    /* ── TIMELINE ── */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 8px; bottom: 8px;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--pink-soft), transparent);
+    }
+    .tl-item { position: relative; margin-bottom: 52px; }
+    .tl-item:last-child { margin-bottom: 0; }
+    .tl-dot {
+      position: absolute;
+      left: -34px; top: 5px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid var(--pink);
+      background: var(--bg);
+      transition: background 0.3s;
+    }
+    .tl-item:hover .tl-dot { background: var(--pink); }
+    .tl-date {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--pink-soft);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .tl-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(22px, 3.5vw, 30px);
+      font-weight: 300;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .tl-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 440px;
+    }
+ 
+    /* ── CLOSING ── */
+    #closing {
+      text-align: center;
+      flex-direction: column;
+      gap: 0;
+    }
+    .closing-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(26px, 5vw, 48px);
+      font-weight: 300;
+      line-height: 1.4;
+      color: var(--white);
+      max-width: 560px;
+      margin: 0 auto 32px;
+    }
+    .closing-quote em { color: var(--pink); }
+    .closing-sig {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+ 
+    /* ── HEART SECTION ── */
+    #heart-section {
+      min-height: 100vh;
+      background: #000;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 0 0 80px;
+    }
+    #heart-section canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+ 
+    /* Heart-shaped photo */
+    .heart-photo-wrap {
+      position: relative;
+      z-index: 10;
+      width: 260px;
+      height: 260px;
+      margin-top: 60px;
+      /* SVG clip-path heart shape */
+      clip-path: url(#heartClip);
+      flex-shrink: 0;
+    }
+    .heart-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* Placeholder shown when no real image */
+    .heart-photo-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #ff5ca4 0%, #c2185b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .heart-photo-placeholder svg {
+      width: 48px;
+      height: 48px;
+      fill: rgba(255,255,255,0.6);
+    }
+    .heart-photo-placeholder span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+    }
+ 
+    .heart-label {
+      position: relative;
+      z-index: 10;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(16px, 2.5vw, 22px);
+      color: rgba(255,92,164,0.75);
+      letter-spacing: 2px;
+      text-align: center;
+      margin-top: 36px;
+      pointer-events: none;
+    }
+ 
+    /* ── BELOW HEART LABEL ── */
+    .below-heart-label {
+      background: #000;
+      text-align: center;
+      padding: 40px 24px 60px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(17px, 2.5vw, 23px);
+      color: rgba(255,92,164,0.75);
+      letter-spacing: 2.5px;
+    }
+ 
+    /* ── MOBILE ── */
+    @media (max-width: 600px) {
+      .nav-dots { display: none; }
+      .timeline { padding-left: 22px; }
+      .tl-dot { left: -28px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Nav dots -->
+  <nav class="nav-dots" aria-hidden="true">
+    <div class="nav-dot active" data-target="hero"></div>
+    <div class="nav-dot" data-target="message"></div>
+    <div class="nav-dot" data-target="timeline"></div>
+    <div class="nav-dot" data-target="closing"></div>
+    <div class="nav-dot" data-target="heart-section"></div>
+  </nav>
+
+  <!-- ── SECTION 1: HERO / GREETING ── -->
+  <section id="hero">
+    <div class="hero-eyebrow reveal">món quà nhỏ tặng Linh Anh</div>
+    <h1 class="hero-title reveal" style="transition-delay:0.1s">
+      Chào Linh Anh,<br>đây là <em>một món quà nhỏ</em><br>anh làm tặng Linh Anh.
+    </h1>
+    <p class="hero-sub reveal" style="transition-delay:0.2s">
+      Linh Anh đáng yêu, cute, xinh ngon nhất Đắk Lắk.
+    </p>
+    <div class="scroll-hint reveal" style="transition-delay:0.35s">cuộn xuống</div>
+  </section>
+
+  <!-- ── SECTION 2: MESSAGE ── -->
+  <section id="message">
+    <div class="section-inner">
+      <ul class="message-lines">
+        <li class="reveal" style="transition-delay:0.05s"><span></span>Mới đầu gặp Linh Anh, thấy ẻm rất dễ thương và xinh gái.</li>
+        <li class="reveal" style="transition-delay:0.12s"><span></span>Tưởng rằng Linh Anh sẽ lạnh lùng lắm, ai ngờ....</li>
+        <li class="reveal" style="transition-delay:0.19s"><span></span>Không lạnh lùng mà còn rất thân thiện, mồm luôn bảo mình im nặn.</li>
+        <li class="reveal" style="transition-delay:0.26s"><span></span>Sau đó lại gửi toàn những ảnh dễ thương mà còn kèm meme quái dị.</li>
+        <li class="reveal" style="transition-delay:0.33s"><span></span>Nhưng không sao, mặc dù Linh Anh có hơi khác người thường<br>nhưng mà lại là My Gu.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: TIMELINE ── -->
+  <section id="timeline">
+    <div class="section-inner">
+      <p class="section-label reveal">những khoảnh khắc nhỏ</p>
+      <div class="timeline">
+
+        <div class="tl-item reveal">
+          <div class="tl-dot"></div>
+          <div class="tl-date">Lần đầu</div>
+          <div class="tl-title">Gặp nhau</div>
+          <div class="tl-desc">Tại một bãi biển trước Khách sạn HIGHLANDS giả danh quán cà phê.</div>
+        </div>
+
+        <div class="tl-item reveal" style="transition-delay:0.1s">
+          <div class="tl-dot"></div>
+          <div class="tl-date">Ấn tượng đầu tiên</div>
+          <div class="tl-title">Linh Anh không giống như anh nghĩ</div>
+          <div class="tl-desc">Thay vì lạnh lùng Girl thì lại rất chủ động rủ anh đi Hotel.</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 4: CLOSING ── -->
+  <section id="closing">
+    <div class="section-inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+      <p class="section-label reveal">lời cuối</p>
+      <p class="closing-quote reveal" style="transition-delay:0.1s">
+        Được làm bồ Linh Anh,<br><em>chắc kiếp trước giải cứu thế giới.</em>
+      </p>
+      <p class="closing-sig reveal" style="transition-delay:0.22s">— từ con gà chờ bị thịt của Linh Anh<br>tới đây rồi đừng tiếc để cuộn xuống nữa nha cô bé.</p>
+    </div>
+  </section>
+
+  <!-- ── SECTION 5: HEART ANIMATION ── -->
+  <section id="heart-section">
+    <!-- SVG defs for heart clip-path -->
+    <svg width="0" height="0" style="position:absolute;overflow:hidden">
+      <defs>
+        <clipPath id="heartClip" clipPathUnits="objectBoundingBox">
+          <path d="M0.5,0.22 C0.5,0.08 0.36,0 0.22,0.07 C0.04,0.15 0,0.32 0,0.44 C0,0.64 0.15,0.77 0.5,1 C0.85,0.77 1,0.64 1,0.44 C1,0.32 0.96,0.15 0.78,0.07 C0.64,0 0.5,0.08 0.5,0.22Z"/>
+        </clipPath>
+      </defs>
+    </svg>
+ 
+    <canvas id="pinkboard"></canvas>
+ 
+    <div class="heart-photo-wrap reveal">
+      <img src="z7930991038729_4968a9e386ace9bb0d2969d1387a6041.jpg" alt="photo" style="width:100%;height:100%;object-fit:cover">
+    </div>
+ 
+  </section>
+ 
+  <!-- ── LABEL BELOW HEART ── -->
+  <div class="below-heart-label reveal">✦ &nbsp; dành cho cậu &nbsp; ✦</div>
+ 
+  <script>
+    /* ── INTERSECTION OBSERVER FOR REVEALS ── */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+ 
+    /* ── NAV DOTS ── */
+    const sections = ['hero','message','timeline','closing','heart-section'];
+    const dots = document.querySelectorAll('.nav-dot');
+    const sectionEls = sections.map(id => document.getElementById(id));
+ 
+    const dotObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const idx = sectionEls.indexOf(e.target);
+          dots.forEach((d,i) => d.classList.toggle('active', i === idx));
+        }
+      });
+    }, { threshold: 0.5 });
+    sectionEls.forEach(el => dotObserver.observe(el));
+ 
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        sectionEls[i].scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+ 
+    /* ── HEART PARTICLE ANIMATION ── */
+    var settings = {
+      particles: {
+        length: 2000,
+        duration: 2,
+        velocity: 100,
+        effect: -1.3,
+        size: 13,
+      },
+    };
+ 
+    (function () {
+      var b = 0;
+      var c = ["ms","moz","webkit","o"];
+      for (var a = 0; a < c.length && !window.requestAnimationFrame; ++a) {
+        window.requestAnimationFrame = window[c[a]+"RequestAnimationFrame"];
+        window.cancelAnimationFrame = window[c[a]+"CancelAnimationFrame"] || window[c[a]+"CancelRequestAnimationFrame"];
+      }
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = function(h,e) {
+          var d = new Date().getTime();
+          var f = Math.max(0, 16-(d-b));
+          var g = window.setTimeout(function(){h(d+f);},f);
+          b = d+f;
+          return g;
+        };
+      }
+      if (!window.cancelAnimationFrame) {
+        window.cancelAnimationFrame = function(d){clearTimeout(d);};
+      }
+    })();
+ 
+    var Point = (function(){
+      function Point(x,y){ this.x=typeof x!=="undefined"?x:0; this.y=typeof y!=="undefined"?y:0; }
+      Point.prototype.clone=function(){return new Point(this.x,this.y);};
+      Point.prototype.length=function(length){
+        if(typeof length=="undefined") return Math.sqrt(this.x*this.x+this.y*this.y);
+        this.normalize(); this.x*=length; this.y*=length; return this;
+      };
+      Point.prototype.normalize=function(){ var length=this.length(); this.x/=length; this.y/=length; return this; };
+      return Point;
+    })();
+ 
+    var Particle=(function(){
+      function Particle(){ this.position=new Point(); this.velocity=new Point(); this.acceleration=new Point(); this.age=0; }
+      Particle.prototype.initialize=function(x,y,dx,dy){
+        this.position.x=x; this.position.y=y;
+        this.velocity.x=dx; this.velocity.y=dy;
+        this.acceleration.x=dx*settings.particles.effect;
+        this.acceleration.y=dy*settings.particles.effect;
+        this.age=0;
+      };
+      Particle.prototype.update=function(deltaTime){
+        this.position.x+=this.velocity.x*deltaTime;
+        this.position.y+=this.velocity.y*deltaTime;
+        this.velocity.x+=this.acceleration.x*deltaTime;
+        this.velocity.y+=this.acceleration.y*deltaTime;
+        this.age+=deltaTime;
+      };
+      Particle.prototype.draw=function(context,image){
+        function ease(t){return --t*t*t+1;}
+        var size=image.width*ease(this.age/settings.particles.duration);
+        context.globalAlpha=1-this.age/settings.particles.duration;
+        context.drawImage(image,this.position.x-size/2,this.position.y-size/2,size,size);
+      };
+      return Particle;
+    })();
+ 
+    var ParticlePool=(function(){
+      var particles, firstActive=0, firstFree=0, duration=settings.particles.duration;
+      function ParticlePool(length){
+        particles=new Array(length);
+        for(var i=0;i<particles.length;i++) particles[i]=new Particle();
+      }
+      ParticlePool.prototype.add=function(x,y,dx,dy){
+        particles[firstFree].initialize(x,y,dx,dy);
+        firstFree++; if(firstFree==particles.length) firstFree=0;
+        if(firstActive==firstFree) firstActive++;
+        if(firstActive==particles.length) firstActive=0;
+      };
+      ParticlePool.prototype.update=function(deltaTime){
+        var i;
+        if(firstActive<firstFree){ for(i=firstActive;i<firstFree;i++) particles[i].update(deltaTime); }
+        if(firstFree<firstActive){
+          for(i=firstActive;i<particles.length;i++) particles[i].update(deltaTime);
+          for(i=0;i<firstFree;i++) particles[i].update(deltaTime);
+        }
+        while(particles[firstActive].age>=duration && firstActive!=firstFree){
+          firstActive++; if(firstActive==particles.length) firstActive=0;
+        }
+      };
+      ParticlePool.prototype.draw=function(context,image){
+        var i;
+        if(firstActive<firstFree){ for(i=firstActive;i<firstFree;i++) particles[i].draw(context,image); }
+        if(firstFree<firstActive){
+          for(i=firstActive;i<particles.length;i++) particles[i].draw(context,image);
+          for(i=0;i<firstFree;i++) particles[i].draw(context,image);
+        }
+      };
+      return ParticlePool;
+    })();
+ 
+    (function(canvas){
+      var context=canvas.getContext("2d"),
+          particles=new ParticlePool(settings.particles.length),
+          particleRate=settings.particles.length/settings.particles.duration,
+          time;
+ 
+      function pointOnHeart(t){
+        return new Point(
+          160*Math.pow(Math.sin(t),3),
+          130*Math.cos(t)-50*Math.cos(2*t)-20*Math.cos(3*t)-10*Math.cos(4*t)+25
+        );
+      }
+ 
+      var image=(function(){
+        var canvas=document.createElement("canvas"), context=canvas.getContext("2d");
+        canvas.width=settings.particles.size; canvas.height=settings.particles.size;
+        function to(t){
+          var point=pointOnHeart(t);
+          point.x=settings.particles.size/2+(point.x*settings.particles.size)/350;
+          point.y=settings.particles.size/2-(point.y*settings.particles.size)/350;
+          return point;
+        }
+        context.beginPath();
+        var t=-Math.PI;
+        var point=to(t);
+        context.moveTo(point.x,point.y);
+        while(t<Math.PI){ t+=0.01; point=to(t); context.lineTo(point.x,point.y); }
+        context.closePath();
+        context.fillStyle="#FF5CA4";
+        context.fill();
+        var image=new Image();
+        image.src=canvas.toDataURL();
+        return image;
+      })();
+ 
+      function render(){
+        requestAnimationFrame(render);
+        var newTime=new Date().getTime()/1000, deltaTime=newTime-(time||newTime);
+        time=newTime;
+        context.clearRect(0,0,canvas.width,canvas.height);
+        var amount=particleRate*deltaTime;
+        for(var i=0;i<amount;i++){
+          var pos=pointOnHeart(Math.PI-2*Math.PI*Math.random());
+          var dir=pos.clone().length(settings.particles.velocity);
+          particles.add(canvas.width/2+pos.x, canvas.height/2-pos.y, dir.x, -dir.y);
+        }
+        particles.update(deltaTime);
+        particles.draw(context,image);
+      }
+ 
+      function onResize(){
+        canvas.width=canvas.clientWidth;
+        canvas.height=canvas.clientHeight;
+      }
+      window.addEventListener('resize', onResize);
+ 
+      setTimeout(function(){ onResize(); render(); }, 10);
+    })(document.getElementById("pinkboard"));
+  </script>
+</body>
+</html>
